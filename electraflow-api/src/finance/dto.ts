@@ -243,6 +243,17 @@ export class CreatePaymentDto {
   @IsString()
   financialOrigin?: string;
 
+  @ApiPropertyOptional({ description: 'Valor ja pago (lancamento rapido)' })
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  paidAmount?: number;
+
+  @ApiPropertyOptional({ description: 'Data do pagamento (lancamento rapido)' })
+  @IsOptional()
+  @Type(() => Date)
+  paidAt?: Date;
+
   @ApiPropertyOptional({ description: 'Itens de rateio', type: 'array' })
   @IsOptional()
   @IsArray()

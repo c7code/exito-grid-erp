@@ -40,6 +40,7 @@ import {
   Legend,
 } from 'recharts';
 import { api } from '@/api';
+import QuickCashEntry from '@/components/QuickCashEntry';
 import { toast } from 'sonner';
 import {
   Dialog,
@@ -778,6 +779,7 @@ export default function AdminFinance() {
           <p className="text-slate-500">Gestão de fluxo de caixa, DRE e medições</p>
         </div>
         <div className="flex gap-2">
+          <QuickCashEntry onChanged={loadData} />
           <Button variant="outline" onClick={loadData}>Atualizar</Button>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
