@@ -64,6 +64,7 @@ export default function QuickCashEntry({ onChanged }: Props) {
         type,
         amount: value,
         description: description.trim(),
+        category: 'other',
         status: 'paid',
         paidAmount: value,
         paidAt: now,

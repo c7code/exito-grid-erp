@@ -1926,7 +1926,7 @@ export default function AdminFinance() {
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: CATEGORY_COLORS[payment.category] || '#94a3b8' }} />
-                            {payment.category.charAt(0).toUpperCase() + payment.category.slice(1)}
+                            {payment.category ? payment.category.charAt(0).toUpperCase() + payment.category.slice(1) : 'Sem categoria'}
                           </div>
                         </TableCell>
                         <TableCell>{new Date(payment.dueDate).toLocaleDateString('pt-BR')}</TableCell>
