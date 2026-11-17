@@ -20,13 +20,15 @@ import { Task } from '../tasks/task.entity';
 import { DreCategory, BankAccount, CostCenter, ChartOfAccounts, CashRegister, PaymentMethodConfig } from './finance-config.entity';
 import { FinanceConfigService } from './finance-config.service';
 import { FinanceConfigController } from './finance-config.controller';
+import { TaxSettings } from './tax-settings.entity';
+import { TaxService, TaxController } from './tax';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       Payment, Measurement, MeasurementItem, Task, WorkCost, PaymentSchedule, PaymentReceipt, PurchaseOrder, PurchaseOrderItem, PaymentInstallment,
       DreCategory, BankAccount, CostCenter, ChartOfAccounts, CashRegister, PaymentMethodConfig,
-      Debt, DebtPayment, BankStatement, BankStatementEntry,
+      Debt, DebtPayment, BankStatement, BankStatementEntry, TaxSettings,
     ]),
     MulterModule.register({
       storage: diskStorage({
@@ -39,8 +41,8 @@ import { FinanceConfigController } from './finance-config.controller';
       }),
     }),
   ],
-  controllers: [FinanceController, MeasurementsController, FinanceConfigController],
-  providers: [FinanceService, MeasurementsService, FinanceConfigService],
+  controllers: [FinanceController, MeasurementsController, FinanceConfigController, TaxController],
+  providers: [FinanceService, MeasurementsService, FinanceConfigService, TaxService],
   exports: [FinanceService, MeasurementsService, FinanceConfigService],
 })
 export class FinanceModule { }

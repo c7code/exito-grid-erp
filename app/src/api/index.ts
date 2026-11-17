@@ -1,4 +1,4 @@
-﻿import axios, { type AxiosInstance, type AxiosError } from 'axios';
+import axios, { type AxiosInstance, type AxiosError } from 'axios';
 import { toast } from 'sonner';
 
 // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ DetecÃƒÂ§ÃƒÂ£o automÃƒÂ¡tica de URL da API Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
@@ -1119,6 +1119,9 @@ class ApiService {
   async createCostCenter(data: any) { return (await this.client.post('/finance/config/cost-centers', data)).data; }
   async updateCostCenter(id: string, data: any) { return (await this.client.put(`/finance/config/cost-centers/${id}`, data)).data; }
   async deleteCostCenter(id: string) { return (await this.client.delete(`/finance/config/cost-centers/${id}`)).data; }
+  async getTaxSettings() { return (await this.client.get('/finance/tax/settings')).data; }
+  async updateTaxSettings(data: any) { return (await this.client.put('/finance/tax/settings', data)).data; }
+  async getTaxEstimate(competence?: string) { return (await this.client.get('/finance/tax/estimate', { params: { competence } })).data; }
   // Chart of Accounts
   async getChartOfAccounts() { return (await this.client.get('/finance/config/chart-of-accounts')).data; }
   async createChartAccount(data: any) { return (await this.client.post('/finance/config/chart-of-accounts', data)).data; }

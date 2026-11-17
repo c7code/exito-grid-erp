@@ -41,6 +41,7 @@ import {
 } from 'recharts';
 import { api } from '@/api';
 import QuickCashEntry from '@/components/QuickCashEntry';
+import TaxPanel from '@/components/TaxPanel';
 import { toast } from 'sonner';
 import {
   Dialog,
@@ -279,6 +280,7 @@ export default function AdminFinance() {
   const [payInstReceiptFile, setPayInstReceiptFile] = useState<File | null>(null);
 
   // DAS Consolidation
+  const [taxRegime, setTaxRegime] = useState<string>('presumido');
   const [dasDialogOpen, setDasDialogOpen] = useState(false);
   const [dasCompetence, setDasCompetence] = useState(new Date().toISOString().substring(0, 7));
   const [dasAmount, setDasAmount] = useState('');
@@ -1087,7 +1089,7 @@ export default function AdminFinance() {
                         </div>
 
                         {/* ══════ SIMPLES NACIONAL (DAS) ══════ */}
-                        <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 border border-amber-200 rounded-xl p-4 mt-4">
+                        <div className={`bg-gradient-to-br from-amber-50 to-amber-100/50 border border-amber-200 rounded-xl p-4 mt-4 ${taxRegime === 'simples' ? '' : 'hidden'}`}>
                           <h4 className="text-sm font-bold text-amber-900 flex items-center gap-2 mb-3">🏛️ Simples Nacional (DAS)</h4>
                           <div className="grid grid-cols-3 gap-3">
                             <div className="space-y-1">
@@ -1368,7 +1370,7 @@ export default function AdminFinance() {
           <TabsTrigger value="payable">A Pagar</TabsTrigger>
           <TabsTrigger value="receipts" className="flex items-center gap-1"><Receipt className="w-3 h-3" /> Recibos</TabsTrigger>
           <TabsTrigger value="purchase-orders" className="flex items-center gap-1"><Package className="w-3 h-3" /> Pedidos</TabsTrigger>
-          <TabsTrigger value="das" className="flex items-center gap-1">🏛️ DAS</TabsTrigger>
+          <TabsTrigger value="das" className="flex items-center gap-1">🏛️ Tributos</TabsTrigger>
           <TabsTrigger value="debts" className="flex items-center gap-1">📊 Dívidas</TabsTrigger>
           <TabsTrigger value="reconciliation" className="flex items-center gap-1">🏦 Conciliação</TabsTrigger>
         </TabsList>
@@ -2110,6 +2112,8 @@ export default function AdminFinance() {
 
         {/* ═══ DAS TAB ═══ */}
         <TabsContent value="das" className="space-y-6 mt-6">
+          <TaxPanel onRegimeChange={setTaxRegime} />
+          <div className={taxRegime === 'simples' ? 'space-y-6' : 'hidden'}>
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-slate-900">Guias DAS — Simples Nacional</h2>
@@ -2177,6 +2181,7 @@ export default function AdminFinance() {
               </div>
             );
           })()}
+          </div>
         </TabsContent>
 
         {/* ═══════════════════════════════════════════════════════════════════
