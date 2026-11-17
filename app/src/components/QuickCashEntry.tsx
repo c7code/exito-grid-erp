@@ -26,6 +26,11 @@ export default function QuickCashEntry({ onChanged }: Props) {
   const [description, setDescription] = useState('');
   const [costCenter, setCostCenter] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const todayStr = () => {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+  };
+  const [date, setDate] = useState(todayStr());
 
   const [costCenters, setCostCenters] = useState<any[]>([]);
   const [works, setWorks] = useState<any[]>([]);
@@ -51,7 +56,7 @@ export default function QuickCashEntry({ onChanged }: Props) {
     loadPending();
   }, []);
 
-  const resetForm = () => { setAmount(''); setDescription(''); setCostCenter(''); setFile(null); };
+  const resetForm = () => { setAmount(''); setDescription(''); setCostCenter(''); setFile(null); setDate(todayStr()); };
 
   const handleSave = async () => {
     const value = parseFloat(amount.replace(/\./g, '').replace(',', '.'));
@@ -59,7 +64,7 @@ export default function QuickCashEntry({ onChanged }: Props) {
     if (!description.trim()) return toast.error('Escreva uma descrição curta.');
     setSaving(true);
     try {
-      const now = new Date().toISOString();
+      const now = new Date((date || todayStr()) + 'T12:00:00').toISOString();
       const created = await api.createPayment({
         type,
         amount: value,
@@ -146,6 +151,10 @@ export default function QuickCashEntry({ onChanged }: Props) {
                 onChange={(e) => setAmount(e.target.value)} />
             </div>
             <div>
+              <Label>Data</Label>
+              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </div>
+            <div>
               <Label>O que foi?</Label>
               <Input placeholder="Ex: almoço equipe, material elétrico, pix cliente João" value={description}
                 onChange={(e) => setDescription(e.target.value)} />
@@ -184,7 +193,7 @@ export default function QuickCashEntry({ onChanged }: Props) {
                 <div className="flex justify-between gap-2">
                   <div>
                     <p className="font-medium text-slate-900">{p.description}</p>
-                    <p className="text-xs text-slate-500">{new Date(p.createdAt).toLocaleString('pt-BR')}</p>
+                    <p className="text-xs text-slate-500">{new Date(p.paidAt || p.createdAt).toLocaleDateString('pt-BR')}</p>
                   </div>
                   <div className="text-right">
                     <p className={p.type === 'income' ? 'font-semibold text-emerald-600' : 'font-semibold text-red-600'}>
