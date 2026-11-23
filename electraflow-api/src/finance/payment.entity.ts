@@ -82,8 +82,9 @@ export class Payment {
   @Column({ type: 'enum', enum: PaymentType, default: PaymentType.INCOME })
   type: PaymentType;
 
-  @Column({ type: 'enum', enum: TransactionCategory, nullable: true })
-  category: TransactionCategory;
+  // varchar: aceita categorias personalizadas criadas no CategorySelect (alem do enum TransactionCategory)
+  @Column({ type: 'varchar', nullable: true })
+  category: string;
 
   @Column()
   description: string;

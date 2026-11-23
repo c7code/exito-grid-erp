@@ -31,8 +31,8 @@ export class CreatePaymentDto {
 
   @ApiPropertyOptional({ enum: TransactionCategory, description: 'Categoria da transação' })
   @IsOptional()
-  @IsEnum(TransactionCategory)
-  category?: TransactionCategory;
+  @IsString()
+  category?: string;
 
   @ApiPropertyOptional({ description: 'ID do cliente', format: 'uuid' })
   @IsOptional()
