@@ -262,7 +262,7 @@ export default function AdminFinance() {
   const [selectedPayment, setSelectedPayment] = useState<any>(null);
   const [registerData, setRegisterData] = useState({
     amount: '',
-    method: 'transfer',
+    method: 'bank_transfer',
     transactionId: '',
   });
   const [registerReceiptFile, setRegisterReceiptFile] = useState<File | null>(null);
@@ -569,7 +569,7 @@ export default function AdminFinance() {
     setSelectedPayment(payment);
     setRegisterData({
       amount: String(payment.amount || 0),
-      method: 'transfer',
+      method: 'bank_transfer',
       transactionId: '',
     });
     setRegisterReceiptFile(null);
@@ -2403,11 +2403,11 @@ export default function AdminFinance() {
                   <SelectValue placeholder="Selecione o método" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="transfer">Transferência Bancária</SelectItem>
+                  <SelectItem value="bank_transfer">Transferência Bancária</SelectItem>
                   <SelectItem value="pix">PIX</SelectItem>
                   <SelectItem value="credit_card">Cartão de Crédito</SelectItem>
                   <SelectItem value="cash">Dinheiro</SelectItem>
-                  <SelectItem value="check">Cheque</SelectItem>
+                  <SelectItem value="boleto">Boleto</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -2593,7 +2593,7 @@ export default function AdminFinance() {
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pix">PIX</SelectItem>
-                  <SelectItem value="transfer">Transferência</SelectItem>
+                  <SelectItem value="bank_transfer">Transferência</SelectItem>
                   <SelectItem value="boleto">Boleto</SelectItem>
                   <SelectItem value="credit_card">Cartão</SelectItem>
                   <SelectItem value="cash">Dinheiro</SelectItem>

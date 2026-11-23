@@ -148,7 +148,7 @@ export class FinanceService {
         paidAmount: newPaid,
         status: newPaid >= targetAmount ? PaymentStatus.PAID : PaymentStatus.PARTIAL,
         paidAt: new Date(),
-        paymentMethod: method as any,
+        paymentMethod: ({ transfer: 'bank_transfer', transferencia: 'bank_transfer', check: null } as any)[method] !== undefined ? ({ transfer: 'bank_transfer', transferencia: 'bank_transfer', check: null } as any)[method] : (method as any),
         ...(transactionId ? { transactionId } : {}),
       });
 
