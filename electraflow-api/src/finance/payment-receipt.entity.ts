@@ -46,6 +46,10 @@ export class PaymentReceipt {
     @Column({ type: 'text', nullable: true })
     proposalNumber: string;
 
+    /** Itens da proposta referenciados neste recibo (recibo parcial por item) */
+    @Column({ type: 'simple-json', nullable: true })
+    items: Array<{ description: string; quantity?: number; unit?: string; total: number }>;
+
     @CreateDateColumn()
     createdAt: Date;
 

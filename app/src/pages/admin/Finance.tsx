@@ -372,6 +372,37 @@ export default function AdminFinance() {
   };
 
   // ── Receipt CRUD ──
+  // ── Recibo flexível: itens da proposta + valor/percentual bidirecional ──
+  const [receiptProposalItems, setReceiptProposalItems] = useState<any[]>([]);
+  const itemTotal = (i: any) => Number(i.totalPrice) || Number(i.quantity || 1) * Number(i.unitPrice || 0);
+  useEffect(() => {
+    if (!receiptDialogOpen || !receiptForm.proposalId) { setReceiptProposalItems([]); return; }
+    let cancelled = false;
+    api.getProposal(receiptForm.proposalId)
+      .then((p: any) => {
+        if (cancelled) return;
+        const list = (p?.items || []).filter((i: any) => !i.isBundleParent).map((i: any) => ({
+          description: i.description || '', quantity: Number(i.quantity || 1),
+          unit: i.unit || '', total: itemTotal(i),
+        }));
+        setReceiptProposalItems(list);
+      })
+      .catch(() => setReceiptProposalItems([]));
+    return () => { cancelled = true; };
+  }, [receiptDialogOpen, receiptForm.proposalId]);
+
+  const receiptSelected = (it: any) => (receiptForm.items || []).some((s: any) => s.description === it.description && Number(s.total) === Number(it.total));
+  const toggleReceiptItem = (it: any) => {
+    const cur: any[] = receiptForm.items || [];
+    const next = receiptSelected(it) ? cur.filter((s) => !(s.description === it.description && Number(s.total) === Number(it.total))) : [...cur, it];
+    const total = Number(receiptForm.totalProposalValue || 0);
+    if (next.length === 0) { setReceiptForm({ ...receiptForm, items: [] }); return; }
+    const sum = next.reduce((a, s) => a + Number(s.total || 0), 0);
+    setReceiptForm({
+      ...receiptForm, items: next, amount: sum.toFixed(2),
+      percentage: total > 0 ? ((sum / total) * 100).toFixed(2) : receiptForm.percentage,
+    });
+  };
   const handleSaveReceipt = async () => {
     try {
       const data: any = { ...receiptForm, amount: Number(receiptForm.amount || 0), percentage: Number(receiptForm.percentage || 100), totalProposalValue: Number(receiptForm.totalProposalValue || 0) };
@@ -384,7 +415,7 @@ export default function AdminFinance() {
   };
   const handleEditReceipt = (r: any) => {
     setEditingReceiptId(r.id);
-    setReceiptForm({ description: r.description || '', amount: String(r.amount || ''), percentage: String(r.percentage || 100), totalProposalValue: String(r.totalProposalValue || 0), paymentMethod: r.paymentMethod || 'pix', paidAt: r.paidAt?.split('T')[0] || '', notes: r.notes || '', status: r.status || 'issued', clientId: r.clientId || '', proposalId: r.proposalId || '' });
+    setReceiptForm({ description: r.description || '', amount: String(r.amount || ''), percentage: String(r.percentage || 100), totalProposalValue: String(r.totalProposalValue || 0), paymentMethod: r.paymentMethod || 'pix', paidAt: r.paidAt?.split('T')[0] || '', notes: r.notes || '', status: r.status || 'issued', clientId: r.clientId || '', proposalId: r.proposalId || '', items: r.items || [] });
     setReceiptDialogOpen(true);
   };
   const handleDeleteReceipt = async (id: string) => { if (!confirm('Excluir recibo?')) return; try { await api.deleteReceipt(id); toast.success('Recibo excluído'); loadReceipts(); } catch { toast.error('Erro'); } };
@@ -2679,8 +2710,23 @@ export default function AdminFinance() {
             </div>
             <div className="space-y-2">
               <Label>Valor do Recibo (R$) *</Label>
-              <Input type="text" inputMode="decimal" value={receiptForm.amount} onChange={e => setReceiptForm({ ...receiptForm, amount: e.target.value })} placeholder="0,00" className="font-bold text-lg" />
+              <Input type="text" inputMode="decimal" value={receiptForm.amount} onChange={e => { const raw = e.target.value.replace(",", "."); const total = Number(receiptForm.totalProposalValue || 0); setReceiptForm({ ...receiptForm, amount: raw, percentage: total > 0 && raw !== "" ? ((Number(raw) / total) * 100).toFixed(2) : receiptForm.percentage }); }} placeholder="0,00" className="font-bold text-lg" />
             </div>
+            {receiptForm.proposalId && receiptProposalItems.length > 0 && (
+              <div className="space-y-2 col-span-2">
+                <Label>Gerar recibo de itens específicos (opcional)</Label>
+                <div className="max-h-40 overflow-y-auto border rounded-md divide-y">
+                  {receiptProposalItems.map((it, idx) => (
+                    <label key={idx} className="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer hover:bg-slate-50">
+                      <input type="checkbox" checked={receiptSelected(it)} onChange={() => toggleReceiptItem(it)} />
+                      <span className="flex-1 truncate">{it.description}</span>
+                      <span className="text-slate-600 font-medium">{Number(it.total).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
+                    </label>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-500">Ao marcar itens, o valor e o percentual são preenchidos e os itens saem no PDF. Você ainda pode ajustar o valor ou o percentual.</p>
+              </div>
+            )}
             <div className="space-y-2">
               <Label>Método de Pagamento</Label>
               <Select value={receiptForm.paymentMethod} onValueChange={v => setReceiptForm({ ...receiptForm, paymentMethod: v })}>

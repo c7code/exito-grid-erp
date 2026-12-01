@@ -524,6 +524,11 @@ export class CreateReceiptDto {
   @IsOptional()
   @IsString()
   proposalNumber?: string;
+
+  @ApiPropertyOptional({ description: 'Itens da proposta referenciados', type: 'array' })
+  @IsOptional()
+  @IsArray()
+  items?: any[];
 }
 
 export class UpdateReceiptDto extends PartialType(CreateReceiptDto) {}

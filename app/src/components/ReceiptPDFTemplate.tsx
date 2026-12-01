@@ -157,6 +157,27 @@ export function ReceiptPDFTemplate({ receipt, company, signature }: ReceiptPDFTe
                     <div><div style={s.infoLabel}>Data do Pagamento</div><div style={s.infoValue}>{paidDate}</div></div>
                     <div><div style={s.infoLabel}>Proposta Vinculada</div><div style={s.infoValue}>{receipt.proposalNumber || receipt.proposal?.proposalNumber || '—'}</div></div>
                 </div>
+                {Array.isArray(receipt.items) && receipt.items.length > 0 && (
+                    <div style={{ margin: '10px 0' }}>
+                        <div style={s.sectionTitle}>Itens Referenciados</div>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9px' }}>
+                            <thead>
+                                <tr style={{ background: '#f3f4f6' }}>
+                                    <th style={{ textAlign: 'left', padding: '4px 6px', border: '1px solid #e5e7eb' }}>Item</th>
+                                    <th style={{ textAlign: 'right', padding: '4px 6px', border: '1px solid #e5e7eb', width: 90 }}>Valor (R$)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {receipt.items.map((it: any, i: number) => (
+                                    <tr key={i}>
+                                        <td style={{ padding: '4px 6px', border: '1px solid #e5e7eb' }}>{it.description}{it.quantity ? ' (' + it.quantity + ' ' + (it.unit || '') + ')' : ''}</td>
+                                        <td style={{ padding: '4px 6px', border: '1px solid #e5e7eb', textAlign: 'right' }}>{fmt(it.total)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
 
                 {/* ═══ DEDUÇÕES / LIQUIDAÇÃO ═══ */}
                 {(() => {
