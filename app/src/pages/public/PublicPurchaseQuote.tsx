@@ -260,26 +260,16 @@ export default function PublicPurchaseQuote() {
                   )}
                 </div>
               )}
-              {!readOnly && !r.added && (
-                <button onClick={() => openAdd(r.id)} className="mt-3 w-full h-11 rounded-xl border-2 border-dashed border-blue-300 text-blue-700 font-medium active:bg-blue-50">
-                  ＋ Detalhar este item (adicionar itens que fazem parte dele)
-                </button>
-              )}
             </div>
           );
         })}
         {shown.length === 0 && filter === 'pending' && <p className="text-center text-slate-500 py-8">🎉 Todos os itens foram preenchidos!</p>}
 
-        {!readOnly && !adding && (
-          <button onClick={() => openAdd(null)} className="w-full h-14 rounded-2xl border-2 border-dashed border-amber-400 text-amber-700 text-lg font-bold bg-amber-50 active:bg-amber-100">
-            ＋ Adicionar item avulso
-          </button>
-        )}
 
         {!readOnly && adding && (
           <div id="form-avulso" className="bg-white rounded-2xl border-2 border-amber-400 p-4 space-y-3">
             <div className="flex justify-between items-center">
-              <p className="font-bold text-slate-800">Novo item avulso</p>
+              <p className="font-bold text-slate-800">Novo item</p>
               <button onClick={() => setAdding(false)} className="text-slate-500 text-sm underline">Cancelar</button>
             </div>
             <div>
@@ -314,14 +304,17 @@ export default function PublicPurchaseQuote() {
               <input list="fornecedores" value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })}
                 className="w-full h-12 px-3 rounded-xl border border-slate-300 outline-none focus:border-amber-500" />
             </div>
-            <div>
+            <details className="text-sm">
+              <summary className="text-blue-600 cursor-pointer">Mais opções (vincular a um item)</summary>
+              <div className="mt-2">
               <label className="block text-sm text-slate-600 mb-1">Faz parte de qual item da proposta? (opcional)</label>
               <select value={form.linkedItemId || ''} onChange={(e) => setForm({ ...form, linkedItemId: e.target.value || null })}
                 className="w-full h-12 px-3 rounded-xl border border-slate-300 bg-white outline-none focus:border-amber-500">
                 <option value="">Não, é um custo extra (ex.: operação)</option>
                 {baseRows.map((b) => <option key={b.id} value={b.id}>{b.description}</option>)}
               </select>
-            </div>
+              </div>
+            </details>
             {formError && <p className="text-red-600 text-sm">{formError}</p>}
             <button onClick={submitAdd} disabled={formSaving} className="w-full h-14 rounded-xl bg-amber-500 text-white text-lg font-bold disabled:opacity-60 active:bg-amber-600">
               {formSaving ? 'Salvando...' : 'Adicionar item'}
@@ -334,10 +327,14 @@ export default function PublicPurchaseQuote() {
         <div className="fixed bottom-0 inset-x-0 bg-white border-t shadow-lg p-3">
           <div className="max-w-xl mx-auto">
             <div className="flex justify-between text-sm text-slate-600 mb-2"><span>Total informado</span><b className="text-slate-900 text-base">{brl(totalCost)}</b></div>
-            <button onClick={finish} disabled={finishing || filled === 0}
-              className="w-full h-14 rounded-xl bg-green-600 text-white text-lg font-bold disabled:opacity-50 active:bg-green-700">
-              {finishing ? 'Enviando...' : filled < rows.length ? `Enviar mesmo assim (${filled}/${rows.length})` : '✓ Terminei, enviar'}
-            </button>
+            <div className="flex gap-2">
+              <button onClick={() => openAdd(null)}
+                className="flex-1 h-14 rounded-xl bg-amber-500 text-white text-base font-bold active:bg-amber-600">＋ Adicionar item</button>
+              <button onClick={finish} disabled={finishing || filled === 0}
+                className="flex-1 h-14 rounded-xl bg-green-600 text-white text-base font-bold disabled:opacity-50 active:bg-green-700">
+                {finishing ? 'Enviando...' : '✓ Terminei, enviar'}
+              </button>
+            </div>
           </div>
         </div>
       )}
