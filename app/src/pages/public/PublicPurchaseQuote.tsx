@@ -30,7 +30,7 @@ async function api(path: string, method = 'GET', body?: any) {
   return res.json();
 }
 
-type Row = { id: string; description: string; unit: string; quantity: number; price: string; supplier: string; notes: string; saved: 'idle' | 'saving' | 'ok' | 'error'; open: boolean };
+type Row = { ref: number | null; id: string; description: string; unit: string; quantity: number; price: string; supplier: string; notes: string; saved: 'idle' | 'saving' | 'ok' | 'error'; open: boolean };
 
 export default function PublicPurchaseQuote() {
   const { token } = useParams();
@@ -47,7 +47,7 @@ export default function PublicPurchaseQuote() {
       setData(d);
       setFinished(d.status === 'done');
       setRows(d.items.map((i: any) => ({
-        id: i.id, description: i.description, unit: i.unit || 'un', quantity: i.quantity,
+        ref: i.referenceUnitPrice ?? null, id: i.id, description: i.description, unit: i.unit || 'un', quantity: i.quantity,
         price: fmtInput(i.costUnitPrice), supplier: i.supplier || '', notes: i.notes || '', saved: 'idle', open: !!(i.supplier || i.notes),
       })));
     }).catch(() => setError('Link inválido ou expirado. Peça um novo link.'));
@@ -134,6 +134,9 @@ export default function PublicPurchaseQuote() {
                 {done && <CheckCircle2 className="w-6 h-6 text-green-500 shrink-0" />}
               </div>
               <p className="text-slate-500 mt-1">Quantidade: <b className="text-slate-800 text-lg">{r.quantity} {r.unit}</b></p>
+              {r.ref !== null && r.ref !== undefined && (
+                <p className="mt-2 text-sm bg-blue-50 text-blue-800 rounded-lg px-3 py-2">Valor de referência: <b>{brl(r.ref)}</b> por {r.unit}</p>
+              )}
               <label className="block text-sm text-slate-600 mt-3 mb-1">Preço de 1 {r.unit} (R$)</label>
               <input
                 type="text" inputMode="decimal" placeholder="0,00" disabled={readOnly}

@@ -19,6 +19,7 @@ export default function PurchaseQuoteDialog({ proposal, open, onClose }: { propo
   const [loading, setLoading] = useState(false);
   const [buyer, setBuyer] = useState('');
   const [creating, setCreating] = useState(false);
+  const [showRef, setShowRef] = useState(false);
 
   const load = useCallback(async () => {
     if (!proposal?.id) return;
@@ -31,7 +32,7 @@ export default function PurchaseQuoteDialog({ proposal, open, onClose }: { propo
 
   const create = async () => {
     setCreating(true);
-    try { await api.createPurchaseRequest(proposal.id, buyer.trim() || undefined); setBuyer(''); await load(); toast.success('Link gerado!'); }
+    try { await api.createPurchaseRequest(proposal.id, buyer.trim() || undefined, showRef); setBuyer(''); await load(); toast.success('Link gerado!'); }
     catch (e: any) { toast.error(e?.response?.data?.message || 'Erro ao gerar link'); }
     setCreating(false);
   };
@@ -42,6 +43,7 @@ export default function PurchaseQuoteDialog({ proposal, open, onClose }: { propo
     const msg = `Olá${r.buyerName ? ' ' + r.buyerName : ''}! Preciso que você cotie os itens da obra "${r.title}". Abra o link e coloque o preço de cada item: ${linkOf(r)}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
   };
+  const toggleRef = async (r: any) => { await api.updatePurchaseRequestSettings(r.id, { showReferencePrice: !r.showReferencePrice }); load(); };
   const setStatus = async (r: any, status: string) => { await api.setPurchaseRequestStatus(r.id, status); load(); };
   const remove = async (r: any) => { if (!confirm('Excluir esta cotação e os preços informados?')) return; await api.deletePurchaseRequest(r.id); load(); };
 
@@ -58,8 +60,12 @@ export default function PurchaseQuoteDialog({ proposal, open, onClose }: { propo
           </div>
         </DialogHeader>
 
-        <div className="border rounded-xl p-3 bg-slate-50 flex flex-col sm:flex-row gap-2 sm:items-center">
+        <div className="border rounded-xl p-3 bg-slate-50 flex flex-col sm:flex-row gap-2 sm:items-center flex-wrap">
           <Input placeholder="Nome do comprador (opcional, ex.: Pai)" value={buyer} onChange={(e) => setBuyer(e.target.value)} className="sm:max-w-xs bg-white" />
+          <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <input type="checkbox" checked={showRef} onChange={(e) => setShowRef(e.target.checked)} className="w-4 h-4" />
+            Mostrar meu valor orçado ao comprador (referência)
+          </label>
           <Button onClick={create} disabled={creating} className="bg-emerald-600 hover:bg-emerald-700 gap-2">
             {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShoppingCart className="w-4 h-4" />} Gerar novo link
           </Button>
@@ -86,6 +92,12 @@ export default function PurchaseQuoteDialog({ proposal, open, onClose }: { propo
                   <Button size="sm" variant="ghost" className="text-red-500" onClick={() => remove(r)}><Trash2 className="w-3.5 h-3.5" /></Button>
                 </div>
               </div>
+
+              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer w-fit">
+                <input type="checkbox" checked={!!r.showReferencePrice} onChange={() => toggleRef(r)} className="w-4 h-4" />
+                Comprador vê meu valor orçado como referência
+                <span className={r.showReferencePrice ? 'text-amber-600 text-xs font-medium' : 'text-green-600 text-xs font-medium'}>{r.showReferencePrice ? '(visível)' : '(oculto)'}</span>
+              </label>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                 <div className="bg-slate-50 rounded-lg p-2"><div className="text-slate-500 text-xs">Orçado (venda)</div><b>{brl(s.totalSold)}</b></div>

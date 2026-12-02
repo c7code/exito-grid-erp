@@ -8,8 +8,8 @@ export class PurchaseRequestsController {
   constructor(private readonly service: PurchaseRequestsService) {}
 
   @Post()
-  create(@Body() body: { proposalId: string; buyerName?: string }) {
-    return this.service.create(body.proposalId, body.buyerName);
+  create(@Body() body: { proposalId: string; buyerName?: string; showReferencePrice?: boolean }) {
+    return this.service.create(body.proposalId, body.buyerName, body.showReferencePrice);
   }
 
   @Get('by-proposal/:proposalId')
@@ -20,6 +20,11 @@ export class PurchaseRequestsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.service.findOne(id);
+  }
+
+  @Patch(':id/settings')
+  setSettings(@Param('id') id: string, @Body() body: { showReferencePrice?: boolean; buyerName?: string }) {
+    return this.service.setSettings(id, body);
   }
 
   @Patch(':id/status')

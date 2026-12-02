@@ -1180,6 +1180,15 @@ export default function AdminProposals() {
                           >
                             <Download className="w-4 h-4" />
                           </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-teal-500 hover:text-teal-700 hover:bg-teal-50"
+                            title="Cotação de Compras (enviar link ao comprador)"
+                            onClick={() => setPurchaseProposal(proposal)}
+                          >
+                            <ShoppingCart className="w-4 h-4" />
+                          </Button>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon" className="h-8 w-8">

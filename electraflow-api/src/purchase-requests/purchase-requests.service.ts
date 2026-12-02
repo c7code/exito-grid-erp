@@ -16,7 +16,7 @@ export class PurchaseRequestsService {
   ) {}
 
   // ── ADMIN ──────────────────────────────────────────────────────────────
-  async create(proposalId: string, buyerName?: string) {
+  async create(proposalId: string, buyerName?: string, showReferencePrice = false) {
     const proposal = await this.proposalRepo.findOne({ where: { id: proposalId }, relations: ['items'] });
     if (!proposal) throw new NotFoundException('Proposta não encontrada');
     const leaf = (proposal.items || []).filter((i: any) => !i.isBundleParent);
@@ -27,6 +27,7 @@ export class PurchaseRequestsService {
       token: randomBytes(18).toString('hex'),
       title: proposal.title,
       buyerName: buyerName || null,
+      showReferencePrice: !!showReferencePrice,
       status: 'open',
     }));
     await this.itemRepo.save(leaf.map((i: any, idx: number) => this.itemRepo.create({
@@ -76,6 +77,15 @@ export class PurchaseRequestsService {
     return this.findOne(id);
   }
 
+  async setSettings(id: string, data: { showReferencePrice?: boolean; buyerName?: string }) {
+    const r = await this.reqRepo.findOne({ where: { id } });
+    if (!r) throw new NotFoundException('Cotação não encontrada');
+    if (data.showReferencePrice !== undefined) r.showReferencePrice = !!data.showReferencePrice;
+    if (data.buyerName !== undefined) r.buyerName = data.buyerName || (null as any);
+    await this.reqRepo.save(r);
+    return this.findOne(id);
+  }
+
   async remove(id: string) {
     await this.itemRepo.delete({ requestId: id });
     await this.reqRepo.delete({ id });
@@ -96,11 +106,13 @@ export class PurchaseRequestsService {
       buyerName: r.buyerName,
       status: r.status,
       readOnly: r.status === 'closed',
+      showReferencePrice: !!r.showReferencePrice,
       items: (r.items || []).sort((a, b) => a.sortOrder - b.sortOrder).map((i) => ({
         id: i.id,
         description: i.description,
         unit: i.unit,
         quantity: Number(i.quantity),
+        referenceUnitPrice: r.showReferencePrice ? Number(i.soldUnitPrice) : null,
         costUnitPrice: num(i.costUnitPrice),
         supplier: i.supplier,
         notes: i.notes,

@@ -830,8 +830,12 @@ class ApiService {
     const response = await this.client.get(`/purchase-requests/by-proposal/${proposalId}`);
     return response.data;
   }
-  async createPurchaseRequest(proposalId: string, buyerName?: string) {
-    const response = await this.client.post('/purchase-requests', { proposalId, buyerName });
+  async createPurchaseRequest(proposalId: string, buyerName?: string, showReferencePrice = false) {
+    const response = await this.client.post('/purchase-requests', { proposalId, buyerName, showReferencePrice });
+    return response.data;
+  }
+  async updatePurchaseRequestSettings(id: string, data: { showReferencePrice?: boolean; buyerName?: string }) {
+    const response = await this.client.patch(`/purchase-requests/${id}/settings`, data);
     return response.data;
   }
   async setPurchaseRequestStatus(id: string, status: string) {

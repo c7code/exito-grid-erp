@@ -17,6 +17,10 @@ export class PurchaseRequest {
   @Column({ nullable: true })
   buyerName: string;
 
+  // Se true, o comprador ve o valor orcado (unitario) como referencia. Padrao: oculto.
+  @Column({ default: false })
+  showReferencePrice: boolean;
+
   // open = comprador preenchendo | done = comprador concluiu | closed = encerrado (somente leitura)
   @Column({ default: 'open' })
   status: string;
