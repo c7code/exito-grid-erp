@@ -48,6 +48,16 @@ export class PurchaseLinkPublicController {
     return this.service.publicGet(token);
   }
 
+  @Post(':token/items')
+  addItem(@Param('token') token: string, @Body() body: any) {
+    return this.service.publicAddItem(token, body || {});
+  }
+
+  @Delete(':token/items/:itemId')
+  deleteItem(@Param('token') token: string, @Param('itemId') itemId: string) {
+    return this.service.publicDeleteItem(token, itemId);
+  }
+
   @Patch(':token/items/:itemId')
   updateItem(@Param('token') token: string, @Param('itemId') itemId: string, @Body() body: any) {
     return this.service.publicUpdateItem(token, itemId, body || {});

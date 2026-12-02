@@ -106,6 +106,16 @@ export default function PurchaseQuoteDialog({ proposal, open, onClose }: { propo
                 <div className="bg-slate-50 rounded-lg p-2"><div className="text-slate-500 text-xs">Margem %</div><b className={s.marginValue >= 0 ? 'text-green-600' : 'text-red-600'}>{Number(s.marginPercent || 0).toFixed(1)}%</b></div>
               </div>
 
+              {(s.categoryTotals || []).length > 0 && (
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <span className="text-slate-500 self-center">Itens avulsos por categoria:</span>
+                  {s.categoryTotals.map((c: any) => (
+                    <span key={c.category} className="bg-blue-50 text-blue-700 rounded-full px-2.5 py-1 font-medium">{c.category}: {brl(c.total)}</span>
+                  ))}
+                  {s.extraCost > 0 && <span className="bg-amber-50 text-amber-700 rounded-full px-2.5 py-1 font-medium">Custos extras (sem vínculo): {brl(s.extraCost)}</span>}
+                </div>
+              )}
+
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead><tr className="text-left text-xs text-slate-500 border-b">
@@ -114,16 +124,18 @@ export default function PurchaseQuoteDialog({ proposal, open, onClose }: { propo
                   <tbody>
                     {r.items.map((i: any) => {
                       const sold = Number(i.soldUnitPrice) * Number(i.quantity);
+                      const extra = !!i.addedByBuyer;
+                      const parentDesc = i.linkedItemId ? r.items.find((x: any) => x.id === i.linkedItemId)?.description : null;
                       const has = i.costUnitPrice !== null && i.costUnitPrice !== undefined;
                       const cost = has ? Number(i.costUnitPrice) * Number(i.quantity) : 0;
                       const diff = sold - cost;
                       return (
                         <tr key={i.id} className="border-b last:border-0">
-                          <td className="py-1.5 pr-2 max-w-[260px]">{i.description}</td>
+                          <td className="py-1.5 pr-2 max-w-[260px]">{i.description}{extra && (<><span className="ml-1 text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded align-middle">avulso{i.category ? ' · ' + i.category : ''}</span>{parentDesc && <div className="text-[11px] text-slate-400">parte de: {parentDesc}</div>}{!parentDesc && <div className="text-[11px] text-slate-400">custo extra</div>}</>)}</td>
                           <td className="pr-2 text-right whitespace-nowrap">{Number(i.quantity)} {i.unit}</td>
-                          <td className="pr-2 text-right whitespace-nowrap">{brl(sold)}</td>
+                          <td className="pr-2 text-right whitespace-nowrap">{extra ? <span className="text-slate-300">—</span> : brl(sold)}</td>
                           <td className="pr-2 text-right whitespace-nowrap">{has ? brl(cost) : <span className="text-slate-300">—</span>}</td>
-                          <td className={`pr-2 text-right whitespace-nowrap ${!has ? 'text-slate-300' : diff >= 0 ? 'text-green-600' : 'text-red-600'}`}>{has ? brl(diff) : '—'}</td>
+                          <td className={`pr-2 text-right whitespace-nowrap ${!has || extra ? 'text-slate-300' : diff >= 0 ? 'text-green-600' : 'text-red-600'}`}>{has && !extra ? brl(diff) : '—'}</td>
                           <td className="text-slate-500 text-xs">{i.supplier || ''}{i.notes ? ` · ${i.notes}` : ''}</td>
                         </tr>
                       );

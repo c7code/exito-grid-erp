@@ -51,19 +51,31 @@ export class PurchaseRequestsService {
     const r = await this.reqRepo.findOne({ where: { id }, relations: ['items'] });
     if (!r) throw new NotFoundException('Cotação não encontrada');
     r.items = (r.items || []).sort((a, b) => a.sortOrder - b.sortOrder);
-    const priced = r.items.filter((i) => i.costUnitPrice !== null && i.costUnitPrice !== undefined);
-    const totalSold = r.items.reduce((s, i) => s + Number(i.soldUnitPrice) * Number(i.quantity), 0);
-    const totalCost = priced.reduce((s, i) => s + Number(i.costUnitPrice) * Number(i.quantity), 0);
-    const soldPriced = priced.reduce((s, i) => s + Number(i.soldUnitPrice) * Number(i.quantity), 0);
+    const has = (i: PurchaseRequestItem) => i.costUnitPrice !== null && i.costUnitPrice !== undefined;
+    const costOf = (i: PurchaseRequestItem) => Number(i.costUnitPrice) * Number(i.quantity);
+    const base = r.items.filter((i) => !i.addedByBuyer);
+    const added = r.items.filter((i) => i.addedByBuyer);
+    const priced = r.items.filter(has);
+    const totalSold = base.reduce((s, i) => s + Number(i.soldUnitPrice) * Number(i.quantity), 0);
+    const totalCost = priced.reduce((s, i) => s + costOf(i), 0);
+    // Venda considerada = itens da proposta que tem custo proprio OU custo de itens avulsos vinculados
+    const coveredSold = base
+      .filter((i) => has(i) || added.some((a) => a.linkedItemId === i.id && has(a)))
+      .reduce((s, i) => s + Number(i.soldUnitPrice) * Number(i.quantity), 0);
+    const catMap: Record<string, number> = {};
+    added.filter(has).forEach((a) => { const k = (a.category || 'Sem categoria').trim(); catMap[k] = (catMap[k] || 0) + costOf(a); });
     return {
       ...r,
       summary: {
         itemCount: r.items.length,
         pricedCount: priced.length,
+        addedCount: added.length,
         totalSold,
         totalCost,
-        marginValue: soldPriced - totalCost,
-        marginPercent: soldPriced > 0 ? ((soldPriced - totalCost) / soldPriced) * 100 : 0,
+        extraCost: added.filter((a) => !a.linkedItemId && has(a)).reduce((s, a) => s + costOf(a), 0),
+        categoryTotals: Object.entries(catMap).map(([category, total]) => ({ category, total })),
+        marginValue: coveredSold - totalCost,
+        marginPercent: coveredSold > 0 ? ((coveredSold - totalCost) / coveredSold) * 100 : 0,
       },
     };
   }
@@ -112,11 +124,14 @@ export class PurchaseRequestsService {
         description: i.description,
         unit: i.unit,
         quantity: Number(i.quantity),
-        referenceUnitPrice: r.showReferencePrice ? Number(i.soldUnitPrice) : null,
+        referenceUnitPrice: r.showReferencePrice && !i.addedByBuyer ? Number(i.soldUnitPrice) : null,
         costUnitPrice: num(i.costUnitPrice),
         supplier: i.supplier,
         notes: i.notes,
         bought: i.bought,
+        addedByBuyer: !!i.addedByBuyer,
+        category: i.category,
+        linkedItemId: i.linkedItemId,
       })),
     };
   }
@@ -134,8 +149,63 @@ export class PurchaseRequestsService {
     if ('supplier' in data) item.supplier = data.supplier ? String(data.supplier).slice(0, 120) : (null as any);
     if ('notes' in data) item.notes = data.notes ? String(data.notes).slice(0, 500) : (null as any);
     if ('bought' in data) item.bought = !!data.bought;
+    // Campos abaixo so podem ser alterados em itens avulsos criados pelo comprador
+    if (item.addedByBuyer) {
+      if ('description' in data && String(data.description || '').trim()) item.description = String(data.description).trim().slice(0, 300);
+      if ('unit' in data) item.unit = data.unit ? String(data.unit).slice(0, 20) : 'un';
+      if ('quantity' in data) {
+        const q = Number(data.quantity);
+        if (!isNaN(q) && q > 0) item.quantity = q;
+      }
+      if ('category' in data) item.category = data.category ? String(data.category).trim().slice(0, 60) : (null as any);
+      if ('linkedItemId' in data) item.linkedItemId = data.linkedItemId && (r.items || []).some((i) => i.id === data.linkedItemId) ? data.linkedItemId : (null as any);
+    }
     await this.itemRepo.save(item);
     if (r.status === 'done') { r.status = 'open'; await this.reqRepo.save(r); }
+    return { ok: true };
+  }
+
+  async publicAddItem(token: string, data: any) {
+    const r = await this.byToken(token);
+    if (r.status === 'closed') throw new BadRequestException('Esta cotação foi encerrada');
+    const description = String(data?.description || '').trim();
+    if (!description) throw new BadRequestException('Informe a descrição do item');
+    const q = Number(data?.quantity);
+    const price = num(data?.costUnitPrice);
+    const linked = data?.linkedItemId && (r.items || []).some((i) => i.id === data.linkedItemId) ? data.linkedItemId : null;
+    const nextOrder = (r.items || []).reduce((m, i) => Math.max(m, i.sortOrder), 0) + 1;
+    const saved = await this.itemRepo.save(this.itemRepo.create({
+      requestId: r.id,
+      description: description.slice(0, 300),
+      unit: data?.unit ? String(data.unit).slice(0, 20) : 'un',
+      quantity: !isNaN(q) && q > 0 ? q : 1,
+      soldUnitPrice: 0,
+      costUnitPrice: price !== null && !isNaN(price) && price >= 0 ? (price as any) : null,
+      supplier: data?.supplier ? String(data.supplier).slice(0, 120) : null,
+      notes: data?.notes ? String(data.notes).slice(0, 500) : null,
+      category: data?.category ? String(data.category).trim().slice(0, 60) : null,
+      addedByBuyer: true,
+      linkedItemId: linked,
+      bought: price !== null && !isNaN(price as number),
+      sortOrder: nextOrder,
+    }));
+    if (r.status === 'done') { r.status = 'open'; await this.reqRepo.save(r); }
+    return {
+      id: saved.id, description: saved.description, unit: saved.unit, quantity: Number(saved.quantity),
+      referenceUnitPrice: null, costUnitPrice: num(saved.costUnitPrice), supplier: saved.supplier, notes: saved.notes,
+      bought: saved.bought, addedByBuyer: true, category: saved.category, linkedItemId: saved.linkedItemId,
+    };
+  }
+
+  async publicDeleteItem(token: string, itemId: string) {
+    const r = await this.byToken(token);
+    if (r.status === 'closed') throw new BadRequestException('Esta cotação foi encerrada');
+    const item = (r.items || []).find((i) => i.id === itemId);
+    if (!item) throw new NotFoundException('Item não encontrado');
+    if (!item.addedByBuyer) throw new BadRequestException('Só é possível excluir itens adicionados por você');
+    await this.itemRepo.delete({ id: itemId });
+    // desvincula itens que apontavam para este
+    await this.itemRepo.update({ requestId: r.id, linkedItemId: itemId }, { linkedItemId: null as any });
     return { ok: true };
   }
 

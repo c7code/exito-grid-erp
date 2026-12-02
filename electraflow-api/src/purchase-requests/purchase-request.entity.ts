@@ -82,6 +82,18 @@ export class PurchaseRequestItem {
   @Column({ default: false })
   bought: boolean;
 
+  // Item avulso adicionado pelo comprador (nao existe na proposta)
+  @Column({ default: false })
+  addedByBuyer: boolean;
+
+  // Categoria livre (Material, Serviço, Operação, Insumo ou qualquer nome)
+  @Column({ nullable: true })
+  category: string;
+
+  // Quando o item avulso detalha um item generico da proposta
+  @Column({ nullable: true })
+  linkedItemId: string;
+
   @Column({ default: 0 })
   sortOrder: number;
 }
