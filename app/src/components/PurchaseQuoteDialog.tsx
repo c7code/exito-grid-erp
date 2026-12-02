@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Copy, MessageCircle, RefreshCw, ShoppingCart, Trash2, Lock, Unlock } from 'lucide-react';
 import { toast } from 'sonner';
-import api from '@/api';
+import { api } from '@/api';
 
 const brl = (v: number) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const STATUS: Record<string, { label: string; cls: string }> = {
