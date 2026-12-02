@@ -826,6 +826,22 @@ class ApiService {
     return response.data;
   }
 
+  async getPurchaseRequests(proposalId: string) {
+    const response = await this.client.get(`/purchase-requests/by-proposal/${proposalId}`);
+    return response.data;
+  }
+  async createPurchaseRequest(proposalId: string, buyerName?: string) {
+    const response = await this.client.post('/purchase-requests', { proposalId, buyerName });
+    return response.data;
+  }
+  async setPurchaseRequestStatus(id: string, status: string) {
+    const response = await this.client.patch(`/purchase-requests/${id}/status`, { status });
+    return response.data;
+  }
+  async deletePurchaseRequest(id: string) {
+    const response = await this.client.delete(`/purchase-requests/${id}`);
+    return response.data;
+  }
   async restoreProposal(id: string) {
     const response = await this.client.post(`/proposals/${id}/restore`);
     return response.data;

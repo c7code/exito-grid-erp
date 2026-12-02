@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+﻿import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
@@ -49,6 +49,7 @@ import { LaudosModule } from './laudos/laudos.module';
 import { CategoriesModule } from './categories/categories.module';
 import { HealthModule } from './health/health.module';
 import { MarketingModule } from './marketing/marketing.module';
+import { PurchaseRequestsModule } from './purchase-requests/purchase-requests.module';
 import { DailyChecklistModule } from './daily-checklist/daily-checklist.module';
 
 @Module({
@@ -57,11 +58,11 @@ import { DailyChecklistModule } from './daily-checklist/daily-checklist.module';
       isGlobal: true,
       envFilePath: '.env',
       validationSchema: Joi.object({
-        // === Obrigatórias ===
+        // === ObrigatÃ³rias ===
         DATABASE_URL: Joi.string().uri().required()
-          .description('URL de conexão PostgreSQL/Supabase'),
+          .description('URL de conexÃ£o PostgreSQL/Supabase'),
         JWT_SECRET: Joi.string().min(10).required()
-          .description('Chave secreta para tokens JWT (mín. 10 caracteres)'),
+          .description('Chave secreta para tokens JWT (mÃ­n. 10 caracteres)'),
 
         // === Opcionais com defaults ===
         PORT: Joi.number().default(3001),
@@ -79,7 +80,7 @@ import { DailyChecklistModule } from './daily-checklist/daily-checklist.module';
         SMTP_USER: Joi.string().allow('').optional(),
         SMTP_PASS: Joi.string().allow('').optional(),
 
-        // === Integrações (opcionais) ===
+        // === IntegraÃ§Ãµes (opcionais) ===
         WHATSAPP_API_URL: Joi.string().allow('').optional(),
         WHATSAPP_API_KEY: Joi.string().allow('').optional(),
         NEOENERGIA_API_URL: Joi.string().allow('').optional(),
@@ -93,18 +94,18 @@ import { DailyChecklistModule } from './daily-checklist/daily-checklist.module';
         SENTRY_DSN: Joi.string().allow('').optional(),
       }),
       validationOptions: {
-        abortEarly: false,    // Mostrar TODOS os erros, não apenas o primeiro
-        allowUnknown: true,   // Permitir env vars extras (Railway injeta várias)
+        abortEarly: false,    // Mostrar TODOS os erros, nÃ£o apenas o primeiro
+        allowUnknown: true,   // Permitir env vars extras (Railway injeta vÃ¡rias)
       },
     }),
     ThrottlerModule.forRoot([{
       name: 'default',
       ttl: 10000,    // janela de 10 segundos
-      limit: 100,   // 100 requests por 10s por IP (600/min) — suficiente para ERP interno
+      limit: 100,   // 100 requests por 10s por IP (600/min) â€” suficiente para ERP interno
     }, {
       name: 'auth',
       ttl: 60000,   // 1 minuto
-      limit: 10,    // 10 tentativas de login por minuto (segurança)
+      limit: 10,    // 10 tentativas de login por minuto (seguranÃ§a)
     }]),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
@@ -114,13 +115,13 @@ import { DailyChecklistModule } from './daily-checklist/daily-checklist.module';
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
         migrations: [__dirname + '/migrations/*{.ts,.js}'],
         migrationsRun: true, // Roda migrations pendentes no startup (AddMeasurementNewFields)
-        synchronize: false, // Colunas novas criadas via migration — manter false
+        synchronize: false, // Colunas novas criadas via migration â€” manter false
         logging: configService.get('NODE_ENV') === 'development' ? ['error', 'warn', 'schema'] : false,
         ssl: { rejectUnauthorized: false },
         retryAttempts: 5,
         retryDelay: 3000,
         extra: {
-          family: 4, // Forçar IPv4 — Railway não alcança Supabase via IPv6
+          family: 4, // ForÃ§ar IPv4 â€” Railway nÃ£o alcanÃ§a Supabase via IPv6
         },
       }),
       inject: [ConfigService],
@@ -170,6 +171,7 @@ import { DailyChecklistModule } from './daily-checklist/daily-checklist.module';
     CategoriesModule,
     HealthModule,
     MarketingModule,
+    PurchaseRequestsModule,
     DailyChecklistModule,
   ],
   providers: [
@@ -180,3 +182,4 @@ import { DailyChecklistModule } from './daily-checklist/daily-checklist.module';
   ],
 })
 export class AppModule { }
+

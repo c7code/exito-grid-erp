@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -59,6 +59,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/api';
+import PurchaseQuoteDialog from '@/components/PurchaseQuoteDialog';
 import NewProposalDialog from '@/components/NewProposalDialog';
 import { ProposalPDFTemplate } from '@/components/ProposalPDFTemplate';
 import { SolarProposalPDFTemplate } from '@/components/SolarProposalPDFTemplate';
@@ -77,7 +78,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { DialogFooter } from '@/components/ui/dialog';
 
-import { Download, MessageCircle, Mail, ExternalLink, Copy, Link2 } from 'lucide-react';
+import { Download, MessageCircle, Mail, ExternalLink, Copy, Link2, ShoppingCart } from 'lucide-react';
 
 const statusLabels: Record<string, { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive'; icon: any }> = {
   draft: { label: 'Rascunho', variant: 'outline', icon: FileText },
@@ -102,6 +103,7 @@ export default function AdminProposals() {
   const [solarProjectData, setSolarProjectData] = useState<any>(null);
   const [companyData, setCompanyData] = useState<any>(null);
   const [revisionDialogOpen, setRevisionDialogOpen] = useState(false);
+  const [purchaseProposal, setPurchaseProposal] = useState<any>(null);
   const [revisionProposal, setRevisionProposal] = useState<any>(null);
   const [revisions, setRevisions] = useState<any[]>([]);
   const [loadingRevisions, setLoadingRevisions] = useState(false);
@@ -1186,6 +1188,10 @@ export default function AdminProposals() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               {/* Editar movido para botão direto na coluna */}
+                              <DropdownMenuItem onClick={() => setPurchaseProposal(proposal)}>
+                                <ShoppingCart className="w-4 h-4 mr-2 text-emerald-600" />
+                                Cotação de Compras
+                              </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleViewRevisions(proposal)}>
                                 <History className="w-4 h-4 mr-2" />
                                 Ver Revisões
@@ -1380,6 +1386,8 @@ export default function AdminProposals() {
         onOpenChange={setIsClientViewerOpen}
         client={viewingClient}
       />
+
+      <PurchaseQuoteDialog proposal={purchaseProposal} open={!!purchaseProposal} onClose={() => setPurchaseProposal(null)} />
 
       {/* Dialog de Revisões — Redesenhado */}
       <Dialog open={revisionDialogOpen} onOpenChange={(open) => {

@@ -193,6 +193,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 const ProposalSignature = lazy(() => import('./pages/public/ProposalSignature'));
 const ContractSignature = lazy(() => import('./pages/public/ContractSignature'));
 const PublicLaudoForm = lazy(() => import('./pages/public/PublicLaudoForm'));
+const PublicPurchaseQuote = lazy(() => import('./pages/public/PublicPurchaseQuote'));
 
 // Smart Tasks page: employees see only their tasks; admins see all
 function SmartTasksPage() {
@@ -233,6 +234,7 @@ function App() {
           <Route path="/assinar/:token" element={<ProposalSignature />} />
           <Route path="/assinar-contrato/:token" element={<ContractSignature />} />
           <Route path="/formulario/:token" element={<PublicLaudoForm />} />
+          <Route path="/compras/:token" element={<PublicPurchaseQuote />} />
 
           {/* Auth Routes */}
           <Route element={<AuthLayout />}>
