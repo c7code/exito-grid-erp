@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { Loader2, CheckCircle2, AlertTriangle, ShoppingCart, ChevronDown, ChevronUp } from 'lucide-react';
+import { Loader2, CheckCircle2, AlertTriangle, ShoppingCart } from 'lucide-react';
 
 const API_BASE = (() => {
   const c = import.meta.env.VITE_API_URL;
@@ -70,6 +70,13 @@ export default function PublicPurchaseQuote() {
     }
   };
 
+  const clearRow = async (r: Row) => {
+    if (!window.confirm('Apagar o preço e o fornecedor deste item?')) return;
+    clearTimeout(timers.current[r.id]);
+    patchRow(r.id, { price: '', supplier: '', notes: '', open: false });
+    await save(r, { price: '', supplier: '', notes: '' });
+  };
+
   // salva automaticamente ao parar de digitar
   const scheduleSave = (r: Row, p: Partial<Row>) => {
     const next = { ...r, ...p };
@@ -92,6 +99,7 @@ export default function PublicPurchaseQuote() {
   if (!data) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-amber-500" /></div>;
 
   const readOnly = data.readOnly;
+  const suppliers = Array.from(new Set(rows.map((r) => r.supplier.trim()).filter(Boolean)));
   const filled = rows.filter((r) => toNumber(r.price) !== null && !Number.isNaN(toNumber(r.price))).length;
   const pct = rows.length ? Math.round((filled / rows.length) * 100) : 0;
   const totalCost = rows.reduce((s, r) => { const p = toNumber(r.price); return s + (p && !Number.isNaN(p) ? p * r.quantity : 0); }, 0);
@@ -111,6 +119,7 @@ export default function PublicPurchaseQuote() {
         </div>
       </div>
 
+      <datalist id="fornecedores">{suppliers.map((n) => <option key={n} value={n} />)}</datalist>
       <div className="max-w-xl mx-auto px-3 pt-4 space-y-3">
         {readOnly && <div className="bg-slate-200 text-slate-700 rounded-xl p-3 text-sm">Esta cotação foi encerrada. Só é possível visualizar.</div>}
         {finished && !readOnly && (
@@ -151,17 +160,28 @@ export default function PublicPurchaseQuote() {
                   {r.saved === 'saving' ? 'Salvando...' : r.saved === 'ok' ? '✓ Salvo' : r.saved === 'error' ? 'Erro ao salvar — confira o valor' : invalid ? 'Valor inválido' : ''}
                 </span>
               </div>
-              <button onClick={() => patchRow(r.id, { open: !r.open })} className="mt-2 text-sm text-blue-600 flex items-center gap-1">
-                {r.open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />} Fornecedor / observação (opcional)
-              </button>
-              {r.open && (
-                <div className="mt-2 space-y-2">
-                  <input placeholder="Onde comprou? (loja / fornecedor)" disabled={readOnly} value={r.supplier}
-                    onChange={(e) => scheduleSave(r, { supplier: e.target.value })}
-                    className="w-full h-12 px-3 rounded-xl border border-slate-300 outline-none focus:border-amber-500" />
-                  <input placeholder="Observação" disabled={readOnly} value={r.notes}
-                    onChange={(e) => scheduleSave(r, { notes: e.target.value })}
-                    className="w-full h-12 px-3 rounded-xl border border-slate-300 outline-none focus:border-amber-500" />
+              <label className="block text-sm text-slate-600 mt-3 mb-1">Fornecedor / loja (onde comprou)</label>
+              <input list="fornecedores" placeholder="Ex.: Eletrocenter" disabled={readOnly} value={r.supplier}
+                onChange={(e) => scheduleSave(r, { supplier: e.target.value })}
+                className="w-full h-12 px-3 rounded-xl border border-slate-300 outline-none focus:border-amber-500" />
+              {suppliers.length > 0 && !readOnly && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {suppliers.filter((n) => n !== r.supplier).slice(0, 6).map((n) => (
+                    <button key={n} onClick={() => { patchRow(r.id, { supplier: n }); save(r, { supplier: n }); }}
+                      className="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-sm active:bg-slate-200">{n}</button>
+                  ))}
+                </div>
+              )}
+              <label className="block text-sm text-slate-600 mt-3 mb-1">Observação (opcional)</label>
+              <textarea rows={2} placeholder="Ex.: prazo de entrega, marca, condição de pagamento" disabled={readOnly} value={r.notes}
+                onChange={(e) => scheduleSave(r, { notes: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-amber-500" />
+              {!readOnly && (
+                <div className="flex gap-2 mt-4">
+                  <button onClick={() => { clearTimeout(timers.current[r.id]); save(r); }}
+                    className="flex-1 h-12 rounded-xl bg-amber-500 text-white font-bold active:bg-amber-600">Salvar</button>
+                  <button onClick={() => clearRow(r)} disabled={!r.price && !r.supplier && !r.notes}
+                    className="h-12 px-5 rounded-xl border-2 border-red-300 text-red-600 font-semibold disabled:opacity-40 active:bg-red-50">Excluir</button>
                 </div>
               )}
             </div>
